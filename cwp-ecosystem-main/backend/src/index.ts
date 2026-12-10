@@ -31,7 +31,7 @@ const RESERVED = ['admin', 'cwp', 'support', 'help', 'chief', 'root'];
 const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: IS_PRODUCTION,
-  sameSite: 'lax' as const,
+  sameSite: (IS_PRODUCTION? 'none' : 'lax') as 'none' | 'lax',
   path: '/',
 };
 
@@ -39,6 +39,7 @@ const JOB_STATUS_VIEWERS = ['data_entry', 'moderator', 'editor', 'admin', 'chief
 
 const STAGES = ['Applied', 'Viewed', 'Shortlisted', 'Interview', 'Offer', 'Rejected'] as const;
 
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '20kb' }));
 app.use(cookieParser());
 
@@ -76,7 +77,7 @@ function csrfProtection(req: any, res: any, next: any) {
 
   if (
     headerBuffer.length !== cookieBuffer.length ||
-    !crypto.timingSafeEqual(headerBuffer, cookieBuffer)
+    !crypto.timingSafeEqual(new Uint8Array(headerBuffer), new Uint8Array(cookieBuffer))
   ) {
     return res.status(403).json({ error: 'Invalid CSRF token' });
   }
