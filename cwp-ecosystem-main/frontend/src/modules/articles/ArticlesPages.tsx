@@ -105,7 +105,7 @@ export function ArticlesHome() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await api.get(`/api/articles?q=${encodeURIComponent(q)}`);
+        const data = await api(`/api/articles?q=${encodeURIComponent(q)}`);
         if (!cancelled && Array.isArray(data?.articles) && data.articles.length) {
           setItems(data.articles);
         }
@@ -120,12 +120,8 @@ export function ArticlesHome() {
 
   return (
     <Page title="Articles & Blogs" sub="Long-form guides, case studies and technical deep-dives for construction professionals.">
-      <ModuleTabs
-        items={[
-          { to: '/articles', label: 'All articles' },
-          { to: '/articles/write', label: 'Write' },
-        ]}
-      />
+           <ModuleTabs active="news" />
+
       <Msg err={err} />
       <input
         value={q}
@@ -178,7 +174,7 @@ export function ArticleDetail() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await api.get(`/api/articles/${encodeURIComponent(slug)}`);
+        const data = await api(`/api/articles/${encodeURIComponent(slug)}`);
         if (!cancelled && data?.article) setArticle(data.article);
       } catch {
         if (!SEED.find((a) => a.slug === slug)) setErr('Article not found');
@@ -226,17 +222,21 @@ export function WriteArticleLongform() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (!user) return <NeedLogin />;
+if (!user) return <NeedLogin what="write an article" />;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setOk('');
     setErr('');
-    try {
-      const data = await api.post('/api/articles', { title, standfirst, body, topic });
-      setOk(`Submitted${data?.status === 'published' ? ' and published' : ' for review'}.`);
-      setTitle('');
+   try {
+  const data = await api('/api/articles', {
+    method: 'POST',
+    json: { title, standfirst, body, topic },
+  });
+  setOk(`Submitted${data?.status === 'published' ? ' and published' : ' for review'}.`);
+  setTitle('');
+
       setStandfirst('');
       setBody('');
     } catch (ex: any) {
